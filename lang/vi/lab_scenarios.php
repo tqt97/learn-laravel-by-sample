@@ -7,7 +7,7 @@ return [
      * |--------------------------------------------------------------------------
      */
     'inventory-oversell' => [
-        'title' => 'Bán vượt hàng tồn kho',
+        'title' => 'Race Condition - Bán vượt hàng tồn kho',
         'subtitle' => 'Laravel System Design Lab',
         'description' => 'So sánh checkout thiếu concurrency control với checkout dùng atomic update + invariant.',
         'action_hint' => 'Bấm nhiều request liên tục để thấy Naive có thể tạo nhiều order từ 1 stock, còn Production chỉ cho phép request đầu thành công và các request sau báo hết hàng.',
@@ -200,7 +200,7 @@ return [
      * |--------------------------------------------------------------------------
      */
     'booking-double-submit' => [
-        'title' => 'Booking Double Submit Lab',
+        'title' => 'Race Condition - Booking Double Submit Lab',
         'subtitle' => 'Concurrency & Race Condition',
         'description' => 'So sánh hệ thống booking không có concurrency control với hệ thống dùng transaction và lock để ngăn chặn double booking.',
         'action_hint' => 'Bấm nhiều request liên tục hoặc chạy Race Simulation để quan sát việc nhiều reservation được tạo cho cùng một time slot.',
@@ -454,7 +454,7 @@ return [
      * |--------------------------------------------------------------------------
      */
     'payment-idempotency' => [
-        'title' => 'Payment Idempotency Lab',
+        'title' => 'Race Condition - Payment Idempotency Lab',
         'subtitle' => 'Retry-safe Payment Processing',
         'description' => 'So sánh xử lý payment không có idempotency với hệ thống production-grade sử dụng idempotency key.',
         'action_hint' => 'Thực hiện nhiều lần thanh toán cùng một order để xem payment duplicate được tạo ra như thế nào.',
@@ -731,7 +731,7 @@ return [
      * |--------------------------------------------------------------------------
      */
     'queue-retry-safe-job' => [
-        'title' => 'Queue Retry-safe Job Lab',
+        'title' => 'Race Condition - Queue Retry-safe Job Lab',
         'subtitle' => 'Idempotent Background Processing',
         'description' => 'So sánh queue job không retry-safe với queue job có idempotent processing.',
         'action_hint' => 'Mô phỏng worker retry nhiều lần để quan sát side effect được thực hiện nhiều lần.',
@@ -970,7 +970,7 @@ return [
     'lost-update-counter' => [
         'group' => 'Concurrency',
         'part' => 'Part 01',
-        'title' => 'Lost Update Counter Lab',
+        'title' => 'Concurrent Write - Lost Update Counter Lab',
         'subtitle' => 'Concurrency & Atomic Update',
         'description' => 'So sánh counter dùng read → modify → save với counter dùng atomic increment.',
         'action_hint' => 'Chạy simulation để thấy nhiều request cùng đọc một giá trị cũ làm mất update.',
