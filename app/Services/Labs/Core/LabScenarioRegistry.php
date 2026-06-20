@@ -5,6 +5,7 @@ namespace App\Services\Labs\Core;
 use App\Services\Labs\Contracts\LabScenarioContract;
 use App\Services\Labs\Core\Scenarios\Concurrency\BookingDoubleSubmitScenario;
 use App\Services\Labs\Core\Scenarios\Concurrency\InventoryOversellScenario;
+use App\Services\Labs\Core\Scenarios\Concurrency\LostUpdateCounterScenario;
 use App\Services\Labs\Core\Scenarios\Concurrency\PaymentIdempotencyScenario;
 use App\Services\Labs\Core\Scenarios\Concurrency\QueueRetrySafeJobScenario;
 use InvalidArgumentException;
@@ -22,6 +23,7 @@ final class LabScenarioRegistry
             'booking-double-submit' => BookingDoubleSubmitScenario::class,
             'payment-idempotency' => PaymentIdempotencyScenario::class,
             'queue-retry-safe-job' => QueueRetrySafeJobScenario::class,
+            'lost-update-counter' => LostUpdateCounterScenario::class,
         ];
     }
 

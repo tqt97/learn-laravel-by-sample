@@ -4,6 +4,7 @@ namespace App\Services\Labs\Core\Reset;
 
 use App\Models\Labs\Naive\NaiveBookingReservation;
 use App\Models\Labs\Naive\NaiveBookingRoom;
+use App\Models\Labs\Naive\NaiveCounter;
 use App\Models\Labs\Naive\NaiveInventoryOrder;
 use App\Models\Labs\Naive\NaiveInventoryProduct;
 use App\Models\Labs\Naive\NaiveJobNotification;
@@ -11,6 +12,7 @@ use App\Models\Labs\Naive\NaivePayment;
 use App\Models\Labs\Naive\NaivePaymentOrder;
 use App\Models\Labs\Production\ProductionBookingReservation;
 use App\Models\Labs\Production\ProductionBookingRoom;
+use App\Models\Labs\Production\ProductionCounter;
 use App\Models\Labs\Production\ProductionIdempotencyKey;
 use App\Models\Labs\Production\ProductionInventoryMovement;
 use App\Models\Labs\Production\ProductionInventoryOrder;
@@ -175,5 +177,31 @@ final class ConcurrencyLabResetService
         } finally {
             Schema::enableForeignKeyConstraints();
         }
+    }
+
+    public function resetLostUpdateCounter(): void
+    {
+        $this->resetNaiveLostUpdateCounter();
+        $this->resetProductionLostUpdateCounter();
+    }
+
+    public function resetNaiveLostUpdateCounter(): void
+    {
+        NaiveCounter::truncate();
+
+        NaiveCounter::factory()->create([
+            'name' => 'Naive Counter',
+            'value' => 0,
+        ]);
+    }
+
+    public function resetProductionLostUpdateCounter(): void
+    {
+        ProductionCounter::truncate();
+
+        ProductionCounter::factory()->create([
+            'name' => 'Production Counter',
+            'value' => 0,
+        ]);
     }
 }

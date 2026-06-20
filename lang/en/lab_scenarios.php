@@ -846,4 +846,185 @@ return [
             ],
         ],
     ],
+
+    /*
+     * |--------------------------------------------------------------------------
+     * | Lost Update Counter
+     * |--------------------------------------------------------------------------
+     */
+    'lost-update-counter' => [
+        'group' => 'Concurrency',
+        'part' => 'Part 01',
+        'title' => 'Lost Update Counter Lab',
+        'subtitle' => 'Concurrency • Atomic Update',
+        'description' => 'Compare a counter implemented with the read → modify → save pattern against a production-grade solution using atomic increment.',
+        'action_hint' => 'Run concurrent requests to observe how multiple requests reading the same value can overwrite each other and cause lost updates.',
+        'reset_success' => 'Lost Update Counter databases have been reset successfully.',
+        'how_to_use' => [
+            'Run Real Requests to send actual concurrent Ajax requests.',
+            'Run Race Simulation to simulate multiple requests reading the same counter value simultaneously.',
+            'Compare the final counter value between the Naive and Production implementations.',
+        ],
+        'learning_goals' => [
+            'Understand what a Lost Update is.',
+            'Learn why the read → modify → save pattern is unsafe under concurrency.',
+            'Understand how atomic increment works.',
+            'Know when increment() should be preferred over manually updating a model.',
+        ],
+        'naive_techniques' => [
+            'Read → Modify → Save',
+            'Non-atomic update',
+            'Race window exists',
+        ],
+        'production_techniques' => [
+            'Atomic increment',
+            'Database-level update',
+            'No read-modify-save race condition',
+        ],
+        'ui' => [
+            'actions' => [
+                'real_requests_label' => 'Real Counter Requests',
+                'simulation_label' => 'Lost Update Simulation',
+                'custom_real_default' => 10,
+                'custom_simulation_default' => 100,
+            ],
+            'chart' => [
+                'title' => 'Counter Value vs Expected Value',
+                'description' => 'Compare the final counter value against the expected number of increments.',
+                'naive_label' => 'Naive Counter',
+                'production_label' => 'Production Counter',
+                'limit_label' => 'Expected Value',
+                'metric_key' => 'result_count',
+                'limit_key' => 'valid_limit',
+            ],
+            'logs' => [
+                'naive_title' => 'Naive Counter Log',
+                'production_title' => 'Production Counter Log',
+            ],
+        ],
+        'learning_center' => [
+            'overview' => [
+                'problem' => 'Multiple concurrent requests attempt to increment the same counter.',
+                'failure' => 'The naive implementation reads the current value, adds one, and saves it back. Concurrent requests overwrite each other, causing lost updates.',
+                'solution' => 'The production implementation uses an atomic database increment so each request updates the counter safely without overwriting previous increments.',
+                'cost' => 'Atomic increment is an excellent choice for simple counters, but it cannot replace transactions when multiple business rules or related records must be validated together.',
+            ],
+            'code_examples' => [
+                [
+                    'title' => 'Naive Read → Modify → Save',
+                    'type' => 'naive',
+                    'language' => 'php',
+                    'description' => 'This implementation is vulnerable to lost updates because multiple requests can read the same value before writing.',
+                    'code' => <<<'PHP'
+                        $counter = NaiveCounter::query()->firstOrFail();
+
+                        $currentValue = $counter->value;
+
+                        usleep(300_000);
+
+                        $counter->update([
+                            'value' => $currentValue + 1,
+                        ]);
+                        PHP,
+                ],
+                [
+                    'title' => 'Production Atomic Increment',
+                    'type' => 'production',
+                    'language' => 'php',
+                    'description' => 'The database increments the value directly, eliminating the read-modify-save race condition.',
+                    'code' => <<<'PHP'
+                        ProductionCounter::query()
+                            ->whereKey($counter->id)
+                            ->increment('value');
+                        PHP,
+                ],
+            ],
+            'sequence_diagrams' => [
+                [
+                    'title' => 'Naive Lost Update',
+                    'type' => 'naive',
+                    'content' => <<<'TEXT'
+                        Request A reads value = 0
+                        Request B reads value = 0
+                        Request C reads value = 0
+
+                        A writes value = 1
+                        B writes value = 1
+                        C writes value = 1
+
+                        Expected: 3
+                        Actual: 1
+
+                        Lost updates occurred.
+                        TEXT,
+                ],
+                [
+                    'title' => 'Production Atomic Increment',
+                    'type' => 'production',
+                    'content' => <<<'TEXT'
+                        Request A executes increment()
+                        Database value becomes 1
+
+                        Request B executes increment()
+                        Database value becomes 2
+
+                        Request C executes increment()
+                        Database value becomes 3
+
+                        Expected: 3
+                        Actual: 3
+                        TEXT,
+                ],
+            ],
+            'database_schemas' => [
+                [
+                    'title' => 'naive_counters',
+                    'language' => 'sql',
+                    'code' => <<<'SQL'
+                        id
+                        name
+                        value
+                        created_at
+                        updated_at
+                        SQL,
+                ],
+                [
+                    'title' => 'production_counters',
+                    'language' => 'sql',
+                    'code' => <<<'SQL'
+                        id
+                        name
+                        value
+                        created_at
+                        updated_at
+                        SQL,
+                ],
+            ],
+            'trade_offs' => [
+                [
+                    'technique' => 'Read → Modify → Save',
+                    'pros' => [
+                        'Simple to implement.',
+                        'Easy to understand in single-user scenarios.',
+                    ],
+                    'cons' => [
+                        'Highly vulnerable to lost updates.',
+                        'Not suitable for concurrent production workloads.',
+                    ],
+                ],
+                [
+                    'technique' => 'Atomic Increment',
+                    'pros' => [
+                        'Fast and efficient.',
+                        'Concurrency-safe for simple counters.',
+                        'No long-running locks are required.',
+                    ],
+                    'cons' => [
+                        'Only suitable for simple update operations.',
+                        'Cannot replace transactions when complex business rules must be enforced.',
+                    ],
+                ],
+            ],
+        ],
+    ],
 ];
