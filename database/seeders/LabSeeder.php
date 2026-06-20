@@ -16,5 +16,6 @@ final class LabSeeder extends Seeder
         $reset->resetBookingDoubleSubmit();
         $reset->resetPaymentIdempotency();
         $reset->resetQueueRetrySafeJob();
+        $reset->resetLostUpdateCounter();
     }
 }

@@ -961,4 +961,185 @@ return [
             ],
         ],
     ],
+
+    /*
+     * |--------------------------------------------------------------------------
+     * | Lost update counter
+     * |--------------------------------------------------------------------------
+     */
+    'lost-update-counter' => [
+        'group' => 'Concurrency',
+        'part' => 'Part 01',
+        'title' => 'Lost Update Counter Lab',
+        'subtitle' => 'Concurrency & Atomic Update',
+        'description' => 'So sánh counter dùng read → modify → save với counter dùng atomic increment.',
+        'action_hint' => 'Chạy simulation để thấy nhiều request cùng đọc một giá trị cũ làm mất update.',
+        'reset_success' => 'Reset Lost Update Counter databases successfully.',
+        'how_to_use' => [
+            'Chạy Real Requests để gửi nhiều Ajax request thật.',
+            'Chạy Race Simulation để mô phỏng nhiều request cùng đọc giá trị counter cũ.',
+            'So sánh counter_value giữa Naive và Production.',
+        ],
+        'learning_goals' => [
+            'Hiểu lost update là gì.',
+            'Hiểu vì sao read → modify → save không an toàn.',
+            'Hiểu atomic increment.',
+            'Hiểu khi nào nên dùng increment thay vì save.',
+        ],
+        'naive_techniques' => [
+            'Read → Modify → Save',
+            'Không atomic update',
+            'Race window tồn tại',
+        ],
+        'production_techniques' => [
+            'Atomic increment',
+            'Database-level update',
+            'No read-modify-save race',
+        ],
+        'ui' => [
+            'actions' => [
+                'real_requests_label' => 'Real counter increments',
+                'simulation_label' => 'Lost update simulation',
+                'custom_real_default' => 10,
+                'custom_simulation_default' => 100,
+            ],
+            'chart' => [
+                'title' => 'Counter Value vs Expected Limit',
+                'description' => 'Compare final counter value against expected increments.',
+                'naive_label' => 'Naive Counter',
+                'production_label' => 'Production Counter',
+                'limit_label' => 'Expected Count',
+                'metric_key' => 'result_count',
+                'limit_key' => 'valid_limit',
+            ],
+            'logs' => [
+                'naive_title' => 'Naive Counter Log',
+                'production_title' => 'Production Counter Log',
+            ],
+        ],
+        'learning_center' => [
+            'overview' => [
+                'problem' => 'Nhiều request cùng tăng một counter.',
+                'failure' => 'Naive flow đọc value cũ, cộng 1 rồi save, khiến các update ghi đè nhau.',
+                'solution' => 'Production dùng atomic increment để database tăng giá trị trực tiếp.',
+                'cost' => 'Atomic increment rất tốt cho counter đơn giản nhưng không thay thế được transaction khi business rule phức tạp.',
+            ],
+            'code_examples' => [
+                [
+                    'title' => 'Naive Read Modify Save',
+                    'type' => 'naive',
+                    'language' => 'php',
+                    'description' => 'Dễ bị lost update khi nhiều request cùng đọc một giá trị cũ.',
+                    'code' => <<<'PHP'
+                        $counter = NaiveCounter::query()->firstOrFail();
+
+                        $currentValue = $counter->value;
+
+                        usleep(300_000);
+
+                        $counter->update([
+                            'value' => $currentValue + 1,
+                        ]);
+                        PHP,
+                ],
+                [
+                    'title' => 'Production Atomic Increment',
+                    'type' => 'production',
+                    'language' => 'php',
+                    'description' => 'Database tự tăng giá trị, tránh read-modify-save race.',
+                    'code' => <<<'PHP'
+                        ProductionCounter::query()
+                            ->whereKey($counter->id)
+                            ->increment('value');
+                        PHP,
+                ],
+            ],
+            'sequence_diagrams' => [
+                [
+                    'title' => 'Naive Lost Update',
+                    'type' => 'naive',
+                    'content' => <<<'TEXT'
+                        Request A reads value = 0
+                        Request B reads value = 0
+                        Request C reads value = 0
+
+                        A writes value = 1
+                        B writes value = 1
+                        C writes value = 1
+
+                        Expected: 3
+                        Actual: 1
+
+                        Lost updates happened.
+                        TEXT,
+                ],
+                [
+                    'title' => 'Production Atomic Increment',
+                    'type' => 'production',
+                    'content' => <<<'TEXT'
+                        Request A runs increment
+                        DB value becomes 1
+
+                        Request B runs increment
+                        DB value becomes 2
+
+                        Request C runs increment
+                        DB value becomes 3
+
+                        Expected: 3
+                        Actual: 3
+                        TEXT,
+                ],
+            ],
+            'database_schemas' => [
+                [
+                    'title' => 'naive_counters',
+                    'language' => 'sql',
+                    'code' => <<<'SQL'
+                        id
+                        name
+                        value
+                        created_at
+                        updated_at
+                        SQL,
+                ],
+                [
+                    'title' => 'production_counters',
+                    'language' => 'sql',
+                    'code' => <<<'SQL'
+                        id
+                        name
+                        value
+                        created_at
+                        updated_at
+                        SQL,
+                ],
+            ],
+            'trade_offs' => [
+                [
+                    'technique' => 'Read → Modify → Save',
+                    'pros' => [
+                        'Dễ viết.',
+                        'Dễ debug trong request đơn lẻ.',
+                    ],
+                    'cons' => [
+                        'Dễ lost update khi concurrent.',
+                        'Không phù hợp cho counter production.',
+                    ],
+                ],
+                [
+                    'technique' => 'Atomic Increment',
+                    'pros' => [
+                        'Nhanh.',
+                        'An toàn cho counter đơn giản.',
+                        'Không cần lock dài.',
+                    ],
+                    'cons' => [
+                        'Chỉ phù hợp rule đơn giản.',
+                        'Không thay thế được transaction khi cần check nhiều điều kiện.',
+                    ],
+                ],
+            ],
+        ],
+    ],
 ];

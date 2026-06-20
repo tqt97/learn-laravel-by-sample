@@ -69,4 +69,19 @@ final class LabDatabaseResetService
     {
         $this->concurrency->resetProductionQueue();
     }
+
+    public function resetLostUpdateCounter(): void
+    {
+        $this->concurrency->resetLostUpdateCounter();
+    }
+
+    public function resetNaiveLostUpdateCounter(): void
+    {
+        $this->concurrency->resetNaiveLostUpdateCounter();
+    }
+
+    public function resetProductionLostUpdateCounter(): void
+    {
+        $this->concurrency->resetProductionLostUpdateCounter();
+    }
 }
